@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>To Do List App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --main-bg: #181820;
+            --container-bg: #232336;
+            --accent: #a259ff;
+            --accent-dark: #6c2bd7;
+            --danger: #dc3545;
+            --danger-dark: #b02a37;
+            --text: #f3f3f7;
+            --input-bg: #232336;
+            --input-border: #39395a;
+            --dot: #2d2d3a;
+            --footer: #6c2bd7;
+        }
+        body {
+            font-family: 'Poppins', Arial, sans-serif;
+            margin: 0;
+            background: var(--main-bg);
+            color: var(--text);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image: radial-gradient(var(--dot) 1px, transparent 1.5px);
+            background-size: 18px 18px;
+            opacity: 0.35;
+        }
+        .container {
+            background: var(--container-bg);
+            border-radius: 20px;
+            box-shadow: 0 8px 40px rgba(162,89,255,0.18), 0 1.5px 8px rgba(0,0,0,0.12);
+            padding: 40px 32px 32px 32px;
+            width: 100%;
+            max-width: 480px;
+            margin: auto;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            transition: top 0.5s;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container.top {
+            top: 40px;
+            transform: translate(-50%, 0);
+        }
+        .logo {
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+            margin-bottom: 18px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(162,89,255,0.12);
+            background: #201f2d;
+            padding: 6px;
+        }
+        h1 {
+            font-weight: 700;
+            font-size: 2.2rem;
+            margin-bottom: 28px;
+            text-align: center;
+            color: var(--accent);
+            letter-spacing: 1px;
+            text-shadow: 0 2px 12px rgba(162,89,255,0.12);
+        }
+        form {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 22px;
+            width: 100%;
+            justify-content: center;
+        }
+        input[type="text"], input[type="date"] {
+            font-family: inherit;
+            font-size: 1rem;
+            padding: 10px 12px;
+            border: 1.5px solid var(--input-border);
+            border-radius: 8px;
+            outline: none;
+            background: var(--input-bg);
+            color: var(--text);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            box-shadow: 0 1px 4px rgba(162,89,255,0.08);
+        }
+        input[type="text"]:focus, input[type="date"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 2px 8px rgba(162,89,255,0.12);
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1) brightness(2);
+        }
+        input[type="date"]::-moz-calendar-picker-indicator {
+            filter: invert(1) brightness(2);
+        }
+        input[type="date"]::-ms-input-placeholder {
+            color: var(--text);
+        }
+        .blue-btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: background 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 8px rgba(162,89,255,0.10);
+            margin-right: 12px;
+            cursor: pointer;
+        }
+        .blue-btn:last-child {
+            margin-right: 0;
+        }
+        .blue-btn:hover {
+            background: var(--accent-dark);
+            box-shadow: 0 4px 16px rgba(162,89,255,0.18);
+        }
+        .red-btn {
+            background: var(--danger);
+            color: #fff;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: background 0.2s, box-shadow 0.2s;
+            margin-right: 0;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(220,53,69,0.10);
+        }
+        .red-btn:hover {
+            background: var(--danger-dark);
+            box-shadow: 0 4px 16px rgba(220,53,69,0.18);
+        }
+        .action-row {
+            display: flex;
+            gap: 18px;
+            width: 100%;
+            justify-content: center;
+            margin-bottom: 22px;
+        }
+        #todo-list {
+            margin-top: 10px;
+            width: 100%;
+        }
+        .todo-item {
+            display: flex;
+            align-items: center;
+            background: #201f2d;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 8px rgba(162,89,255,0.08);
+            transition: box-shadow 0.2s;
+        }
+        .todo-item:hover {
+            box-shadow: 0 4px 16px rgba(162,89,255,0.18);
+        }
+        .todo-text {
+            flex: 1;
+            font-size: 1.08rem;
+            color: var(--text);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+        .edit-input, .edit-date {
+            font-family: inherit;
+            font-size: 1rem;
+            padding: 8px 10px;
+            border: 1.5px solid var(--input-border);
+            border-radius: 8px;
+            margin-right: 10px;
+            background: #232336;
+            color: var(--text);
+        }
+        .popup-bg, .confirm-bg {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(30, 16, 48, 0.18);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .popup, .confirm-box {
+            background: #232336;
+            border-radius: 14px;
+            box-shadow: 0 4px 24px rgba(162,89,255,0.18);
+            padding: 32px 28px;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .popup label {
+            font-weight: 500;
+            margin-bottom: 4px;
+            color: var(--accent);
+        }
+        .popup input {
+            margin-bottom: 8px;
+            background: #201f2d;
+            color: var(--text);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-family: inherit;
+        }
+        .popup-actions, .confirm-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 32px;
+            color: var(--footer);
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            opacity: 0.85;
+            z-index: 2;
+            position: relative;
+        }
+        @media (max-width: 600px) {
+            .container {
+                max-width: 98vw;
+                padding: 16px 6px;
+            }
+            form {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .action-row {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="main-container">
+        <img src="Untitled design.png" alt="Logo" class="logo">
+        <h1>To Do List</h1>
+        <form id="todo-form" autocomplete="off">
+            <input type="text" id="todo-input" placeholder="Add a new to do" required>
+            <input type="date" id="date-input" required>
+            <button type="submit" class="blue-btn">Add To Do</button>
+        </form>
+        <div class="action-row">
+            <button id="filter-btn" class="blue-btn">Filter</button>
+            <button id="delete-all" class="red-btn">Delete All</button>
+        </div>
+        <div id="todo-list">
+            <!-- List of added to do will appear here -->
+        </div>
+    </div>
+    <!-- Filter Popup -->
+    <div class="popup-bg" id="filter-popup-bg">
+        <div class="popup">
+            <label for="popup-filter-input">Filter by text</label>
+            <input type="text" id="popup-filter-input" placeholder="Type to filter...">
+            <label for="popup-filter-date">Filter by date</label>
+            <input type="date" id="popup-filter-date">
+            <div class="popup-actions">
+                <button id="popup-clear" class="red-btn" type="button">Clear</button>
+                <button id="popup-apply" class="blue-btn" type="button">Apply</button>
+                <button id="popup-close" type="button">Close</button>
+            </div>
+        </div>
+    </div>
+    <!-- Confirm Delete Popup -->
+    <div class="confirm-bg" id="confirm-bg">
+        <div class="confirm-box">
+            <span id="confirm-text">Are you sure you want to delete this to-do?</span>
+            <div class="confirm-actions">
+                <button id="confirm-yes" class="red-btn" type="button">Yes</button>
+                <button id="confirm-no" class="blue-btn" type="button">No</button>
+            </div>
+        </div>
+    </div>
+    <div class="footer">@2025 Made in Indonesia</div>
+    <script>
+        const form = document.getElementById('todo-form');
+        const todoInput = document.getElementById('todo-input');
+        const dateInput = document.getElementById('date-input');
+        const todoList = document.getElementById('todo-list');
+        const deleteAllBtn = document.getElementById('delete-all');
+        const filterBtn = document.getElementById('filter-btn');
+        const filterPopupBg = document.getElementById('filter-popup-bg');
+        const popupFilterInput = document.getElementById('popup-filter-input');
+        const popupFilterDate = document.getElementById('popup-filter-date');
+        const popupApply = document.getElementById('popup-apply');
+        const popupClear = document.getElementById('popup-clear');
+        const popupClose = document.getElementById('popup-close');
+        const mainContainer = document.getElementById('main-container');
+        const confirmBg = document.getElementById('confirm-bg');
+        const confirmYes = document.getElementById('confirm-yes');
+        const confirmNo = document.getElementById('confirm-no');
+        const confirmText = document.getElementById('confirm-text');
+
+        let todos = [];
+        let filterText = '';
+        let filterDate = '';
+        let deleteIdx = null; // for single delete
+        let deleteAll = false; // for delete all
+
+        function renderTodos() {
+            todoList.innerHTML = '';
+            let filtered = todos.filter(todo => {
+                const textMatch = filterText === '' || todo.text.toLowerCase().includes(filterText.toLowerCase());
+                const dateMatch = filterDate === '' || todo.date === filterDate;
+                return textMatch && dateMatch;
+            });
+            filtered.forEach((todo, idx) => {
+                const item = document.createElement('div');
+                item.className = 'todo-item';
+                if (todo.editing) {
+                    item.innerHTML = `
+                        <input type="text" class="edit-input" value="${todo.text}">
+                        <input type="date" class="edit-date" value="${todo.date}">
+                        <button class="blue-btn save-btn">Save</button>
+                        <button class="red-btn cancel-btn">Cancel</button>
+                    `;
+                    item.querySelector('.save-btn').onclick = () => {
+                        const newText = item.querySelector('.edit-input').value;
+                        const newDate = item.querySelector('.edit-date').value;
+                        todos[idx].text = newText;
+                        todos[idx].date = newDate;
+                        todos[idx].editing = false;
+                        renderTodos();
+                    };
+                    item.querySelector('.cancel-btn').onclick = () => {
+                        todos[idx].editing = false;
+                        renderTodos();
+                    };
+                } else {
+                    item.innerHTML = `
+                        <span class="todo-text">${todo.text} (${todo.date})</span>
+                        <button class="blue-btn edit-btn">Edit</button>
+                        <button class="red-btn delete-btn">Delete To Do</button>
+                    `;
+                    item.querySelector('.edit-btn').onclick = () => {
+                        todos[idx].editing = true;
+                        renderTodos();
+                    };
+                    item.querySelector('.delete-btn').onclick = () => {
+                        deleteIdx = idx;
+                        deleteAll = false;
+                        confirmText.textContent = "Are you sure you want to delete this to-do?";
+                        confirmBg.style.display = 'flex';
+                    };
+                }
+                todoList.appendChild(item);
+            });
+
+            // Move container to top if there are todos
+            if (todos.length > 0) {
+                mainContainer.classList.add('top');
+            } else {
+                mainContainer.classList.remove('top');
+            }
+        }
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const text = todoInput.value;
+            const date = dateInput.value;
+            if (text && date) {
+                todos.push({ text, date, editing: false });
+                renderTodos();
+                todoInput.value = '';
+                dateInput.value = '';
+            }
+        });
+
+        deleteAllBtn.onclick = function() {
+            deleteAll = true;
+            confirmText.textContent = "Are you sure you want to delete all to-dos?";
+            confirmBg.style.display = 'flex';
+        };
+
+        // Confirm delete logic
+        confirmYes.onclick = function() {
+            if (deleteAll) {
+                todos = [];
+            } else if (deleteIdx !== null) {
+                todos.splice(deleteIdx, 1);
+            }
+            confirmBg.style.display = 'none';
+            deleteIdx = null;
+            deleteAll = false;
+            renderTodos();
+        };
+        confirmNo.onclick = function() {
+            confirmBg.style.display = 'none';
+            deleteIdx = null;
+            deleteAll = false;
+        };
+
+        // Filter popup logic
+        filterBtn.onclick = function() {
+            popupFilterInput.value = filterText;
+            popupFilterDate.value = filterDate;
+            filterPopupBg.style.display = 'flex';
+            popupFilterInput.focus();
+        };
+        popupClose.onclick = function() {
+            filterPopupBg.style.display = 'none';
+        };
+        popupApply.onclick = function() {
+            filterText = popupFilterInput.value;
+            filterDate = popupFilterDate.value;
+            filterPopupBg.style.display = 'none';
+            renderTodos();
+        };
+        popupClear.onclick = function() {
+            popupFilterInput.value = '';
+            popupFilterDate.value = '';
+            filterText = '';
+            filterDate = '';
+            filterPopupBg.style.display = 'none';
+            renderTodos();
+        };
+
+        // Close popups on background click
+        filterPopupBg.onclick = function(e) {
+            if (e.target === filterPopupBg) filterPopupBg.style.display = 'none';
+        };
+        confirmBg.onclick = function(e) {
+            if (e.target === confirmBg) confirmBg.style.display = 'none';
+        };
+
+        renderTodos();
+    </script>
+</body>
+</html>
